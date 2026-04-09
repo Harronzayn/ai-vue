@@ -1,6 +1,5 @@
 <template>
-  <el-menu default-active="1" class="menu-style" @open="handleOpen" @close="handleClose" :collapse="isCollapse"
-    :router="true">
+  <el-menu default-active="1" class="menu-style" @open="handleOpen" @close="handleClose" :collapse="isCollapse">
     <div class="brand">
       <el-image :src="iconUrl" style="width: 40px; height: 40px; margin: auto" />
       <div class="info-card" v-show="!isCollapse">
@@ -8,7 +7,7 @@
         <p class="brand-subtitle">管理后台</p>
       </div>
     </div>
-    <el-menu-item v-for="menu in menuItems" :key="menu.path" :index="menu.path">
+    <el-menu-item @click="handleMenuClick(menu.path)" v-for="menu in menuItems" :key="menu.path" :index="menu.path">
       <el-icon>
         <component :is="menu.meta.icon" />
       </el-icon>
@@ -29,6 +28,12 @@ const iconUrl = new URL("../assets/hero.png", import.meta.url).href;
 
 const isCollapse = computed(() => useAdminStore().isCollapse);
 
+const handleMenuClick = (key) => {
+  console.log("Menu item clicked:", key);
+  const newUrl = `${router.options.routes[0].path}/${key}`;
+  console.log(newUrl);
+  router.push(newUrl);
+};
 const handleOpen = () => { };
 const handleClose = () => { };
 </script>

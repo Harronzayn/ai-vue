@@ -19,7 +19,7 @@
                 </el-form-item>
             </el-form>
 
-            <el-row style="margin-top: 20px;">
+            <el-row style="margin-bottom: 20px;">
                 <el-button type="primary" style="width: 100%;" @click="handleLogin">Login</el-button>
             </el-row>
             <el-row>
@@ -36,6 +36,10 @@
 <script setup lang="js">
 import { Back } from '@element-plus/icons-vue';
 import { reactive, ref } from 'vue';
+import { login } from '../api/login';
+import { useRouter } from 'vue-router';
+
+const router = useRouter();
 const formdatas = reactive(
     {
         username: '',
@@ -57,15 +61,28 @@ const rules = reactive({
         { required: true, message: 'Please input password', trigger: 'blur' }
     ]
 })
-const handleLogin = () => {
+const handleLogin = async () => {
 
     if (!ruleFormRef.value) return
+
     ruleFormRef.value.validate((valid) => {
         if (valid) {
             console.log('submit!', formdatas);
-        } else {
-            console.log('error submit!');
-            return false;
+            login(formdatas).then((res) => {
+                console.log('返回数据', res);
+                if (!res.data.token) {
+                    return console.error('Login failed: No token received');
+                }
+                localStorage.setItem('token', res.data.token);
+                localStorage.setItem('userInfo', JSON.stringify(res.data.userInfo));
+                console.log('Login successful, token stored');
+
+                if (res.data.userInfo.userType === 2) {
+                    router.push('/back');
+                } else {
+                    window.location.href = '/user';
+                }
+            });
         }
     });
 }
